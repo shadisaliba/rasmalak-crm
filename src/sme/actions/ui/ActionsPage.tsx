@@ -7,6 +7,7 @@ import { DataState } from '@/sme/ui/DataState';
 import { PageHeader } from '@/sme/ui/PageHeader';
 import { SmeGate } from '@/sme/profile/ui/SmeGate';
 import { Field, card, input, muted, secondaryButton, useIdempotencyKey, useLedgerReferenceData } from '@/sme/ledger/ui/shared';
+import { useRecommendations } from '@/sme/content/ui/useRecommendations';
 import { ActionCard } from './ActionCard';
 import { useActionText, type ActionRow } from './text';
 
@@ -47,6 +48,15 @@ function ActionsScreen() {
   const canSettings = useOrgPermission('sme.profile.manage');
   const [view, setView] = useState<View>('open');
   const { load, refresh } = useActions(orgId, view);
+  const canLearn = useOrgPermission('sme.learn.use');
+  const { load: lessons } = useRecommendations(canLearn ? orgId : undefined, 1);
+  const byAction = lessons.status === 'ready' ? lessons.data.by_action : {};
+
+  // Coming back from a lesson lands on the card it was opened from; the cards render after loading.
+  useEffect(() => {
+    if (load.status !== 'ready' || !window.location.hash.startsWith('#action-')) return;
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ block: 'center' });
+  }, [load]);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
@@ -69,7 +79,7 @@ function ActionsScreen() {
         : load.items.length === 0 ? <DataState state="empty" message={load.checking ? A.t('actions.checking') : A.t(view === 'open' ? 'actions.empty' : 'actions.emptyDone')} />
         : (
           <div data-testid="action-list" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            {load.items.map(a => <ActionCard key={a.id} orgId={orgId} action={a} categories={categories} onChanged={refresh} />)}
+            {load.items.map(a => <ActionCard key={a.id} orgId={orgId} action={a} categories={categories} onChanged={refresh} lessonSlug={byAction[a.id]} />)}
           </div>
         )}
 

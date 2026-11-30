@@ -105,6 +105,7 @@ const actions = {
   'settings.param.top_share_percent': 'نبّه عندما تتجاوز حصة عميل واحد (٪)',
   'settings.param.min_customers': 'فقط مع هذا العدد من العملاء على الأقل',
   'settings.param.min_invoices': 'فقط مع هذا العدد من الفواتير على الأقل',
+  'learn': 'تعلّم كيف',
 };
 
 export default actions;

@@ -6,6 +6,7 @@ import { AlertTriangle, Clock, Info } from 'lucide-react';
 import { useOrgPermission } from '@/store/orgStore';
 import { smeApi, errorText, type SmeResult } from '@/sme/api/client';
 import { Chip, FormError, card, input, muted, primaryButton, secondaryButton, type CategoryOption } from '@/sme/ledger/ui/shared';
+import { currentPath, lessonHref } from '@/sme/content/ui/links';
 import { ReminderPanel } from './ReminderPanel';
 import { actionHref, useActionText, type ActionRow } from './text';
 
@@ -18,8 +19,12 @@ const small: React.CSSProperties = { ...secondaryButton, padding: '5px 10px', fo
 
 const isoIn = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
 
-/** One action: what, why (the figures), and what to do about it. */
-export function ActionCard({ orgId, action, categories, onChanged }: { orgId: string; action: ActionRow; categories: CategoryOption[]; onChanged: () => void }) {
+/** One action: what, why (the figures), what to do about it, and a lesson that explains it. */
+export function ActionCard({ orgId, action, categories, onChanged, lessonSlug }: {
+  orgId: string; action: ActionRow; categories: CategoryOption[]; onChanged: () => void;
+  /** The best lesson for this action (W3b-03); the lesson links back to this card. */
+  lessonSlug?: string;
+}) {
   const A = useActionText(categories);
   const canTask = useOrgPermission('tasks.write');
   const [panel, setPanel] = useState<'none' | 'snooze' | 'dismiss' | 'reminder'>('none');
@@ -49,7 +54,7 @@ export function ActionCard({ orgId, action, categories, onChanged }: { orgId: st
     : action.status === 'dismissed' ? A.t('actions.decided.dismissed', { reason: action.decision_reason ?? '' }) : null;
 
   return (
-    <article data-testid="action-card" data-rule={action.rule_code} data-severity={action.severity}
+    <article id={`action-${action.id}`} data-testid="action-card" data-rule={action.rule_code} data-severity={action.severity}
       style={{ ...card, display: 'flex', flexDirection: 'column', gap: '10px', borderInlineStart: `4px solid ${tone.color}` }}>
       <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
         <span aria-hidden style={{ display: 'inline-flex', width: '30px', height: '30px', flex: 'none', borderRadius: '8px', alignItems: 'center', justifyContent: 'center', background: tone.bg, color: tone.color }}>
@@ -82,6 +87,11 @@ export function ActionCard({ orgId, action, categories, onChanged }: { orgId: st
           <button type="button" style={{ ...primaryButton, padding: '6px 12px' }} onClick={() => setPanel(panel === 'reminder' ? 'none' : 'reminder')}>{A.t('actions.reminder')}</button>
         )}
         {href && <Link href={href} style={{ ...small, textDecoration: 'none' }}>{A.t('actions.evidence.open')}</Link>}
+        {lessonSlug && (
+          <Link href={lessonHref(lessonSlug, `action:${action.id}`, currentPath(`action-${action.id}`))} style={{ ...small, textDecoration: 'none' }}>
+            {A.t('actions.learn')}
+          </Link>
+        )}
         {open && (
           <>
             <button type="button" style={small} disabled={busy} onClick={() => setPanel(panel === 'snooze' ? 'none' : 'snooze')}>{A.t('actions.snooze')}</button>

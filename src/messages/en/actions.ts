@@ -105,6 +105,7 @@ const actions = {
   'settings.param.top_share_percent': 'Alert when one customer is above (%)',
   'settings.param.min_customers': 'Only with at least this many customers',
   'settings.param.min_invoices': 'Only with at least this many invoices',
+  'learn': 'Learn how',
 };
 
 export default actions;

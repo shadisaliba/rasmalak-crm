@@ -1228,8 +1228,8 @@ export interface CalcContext {
 4. Feedback widget writes `lesson_feedback`.
 
 **Acceptance (LRN-S01 — `tests/e2e/sme/lrn-s01-collections-lesson.spec.ts`)**
-- [ ] With late receivables, the dashboard recommends a collections lesson (fixture content published in the test database); opening its action returns to the receivables view with the original filters and no data change.
-- [ ] Blueprint §6: a financial alert deep-links to the intended lesson and returns the user to the original action.
+- [x] With late receivables, the dashboard recommends a collections lesson (fixture content published in the test database); opening its action returns to the receivables view with the original filters and no data change.
+- [x] Blueprint §6: a financial alert deep-links to the intended lesson and returns the user to the original action.
 
 ### W3b-04 Jordan source register and rule versions
 
@@ -1692,7 +1692,7 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | F2.04 Funding and credit readiness | W3b-02 | ☐ | |
 | F2.05 Operating a small business | W3b-02 | ☐ | |
 | F2.09 Content lifecycle and credentials | W3b-01 | ☑ | branch, no PR yet |
-| F2.10 Personal recommendations | W3b-03 | ☐ | |
+| F2.10 Personal recommendations | W3b-03 | ☑ | [#14](https://github.com/shadisaliba/rasmalak-crm/pull/14) |
 | F3.01 Natural-language financial Q&A | W3b-07 | ☐ | |
 | F3.02 Cash collections advisor | W3a-09, W3b-07 | ☐ | |
 | F3.03 Jordan tax information assistant | W3b-04, W3b-07 | ☐ | |
@@ -1729,7 +1729,7 @@ Tick an item (☐ → ☑) and add the PR link in the same PR that completes it.
 | FIN-05 | W3a-07 | ☑ | | CAL-01 to CAL-04 | W3a-05 | ☑ |
 | FIN-06 | W3a-10 | ☑ | | CMP-01 | W3b-05 | ☐ |
 | LRN-01, LRN-02 | W3b-02 | ☑ | | CMP-02, CMP-04 | W3b-06 | ☐ |
-| LRN-03, LRN-04 | W3b-03 | ☐ | | CMP-03, CMP-05 | W3b-04 | ☐ |
+| LRN-03, LRN-04 | W3b-03 | ☑ | [#14](https://github.com/shadisaliba/rasmalak-crm/pull/14) | CMP-03, CMP-05 | W3b-04 | ☐ |
 
 ---
 

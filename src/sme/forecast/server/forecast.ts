@@ -2,7 +2,8 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { SmeError, fromDbError } from '@/sme/api/errors';
-import { assessDataQuality, type DataQualityResult } from '@/sme/kpi/domain/dataQuality';
+import type { DataQualityResult } from '@/sme/kpi/domain/dataQuality';
+import { loadDataQuality } from '@/sme/kpi/server/dataQuality';
 import { canonicalInputs, runForecast } from '../domain/engine';
 import { ENGINE_VERSION, toWire, type ForecastInputs, type ForecastResult, type ScenarioOverride, type Wire } from '../domain/types';
 import { scenarioOverrides } from '../api/schemas';
@@ -42,17 +43,6 @@ async function storedRun(db: SupabaseClient, org: string, p: Prepared | null, sc
   return { run, result, data_quality };
 }
 
-async function dataQuality(db: SupabaseClient, org: string, today: string): Promise<DataQualityResult> {
-  const { data, error } = await db.rpc('sme_data_quality_inputs', { p_org: org });
-  if (error) throw fromDbError(error);
-  const d = data as { accounts: Array<{ account_id: string; first_date: string | null; last_date: string | null; last_import_date: string | null }>; transaction_count: number; categorized_count: number; unresolved_import_rows: number };
-  return assessDataQuality({
-    today,
-    accounts: d.accounts.map(a => ({ accountId: a.account_id, firstDate: a.first_date, lastDate: a.last_date, lastImportDate: a.last_import_date })),
-    transactionCount: d.transaction_count, categorizedCount: d.categorized_count, unresolvedImportRows: d.unresolved_import_rows,
-  });
-}
-
 /**
  * The latest stored run and whether it still matches today's inputs. Reads only; a stale or
  * missing run is recomputed by `recordForecast` (POST /forecasts).
@@ -74,7 +64,7 @@ export async function recordForecast(db: SupabaseClient, org: string, scenarioId
   if (existing) return existing;
 
   const result = runForecast(p.inputs, p.overrides);
-  const quality = await dataQuality(db, org, p.inputs.asOf);
+  const quality = await loadDataQuality(db, org, p.inputs.asOf);
   const wire = toWire(result);
   const { data, error } = await db.rpc(worker ? 'sme_record_forecast_run_worker' : 'sme_record_forecast_run', {
     p_org: org,

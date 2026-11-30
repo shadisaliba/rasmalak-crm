@@ -7,7 +7,7 @@ import { smeApi, errorText, type SmeApiError } from '@/sme/api/client';
 import { DataState } from '@/sme/ui/DataState';
 import { PageHeader } from '@/sme/ui/PageHeader';
 import { SmeGate } from '@/sme/profile/ui/SmeGate';
-import { Chip, card, input } from '@/sme/ledger/ui/shared';
+import { Chip, card, input, secondaryButton } from '@/sme/ledger/ui/shared';
 import { useLearnText } from './text';
 
 export interface LessonListItem {
@@ -65,7 +65,8 @@ export function LearnCatalogue() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      <PageHeader title={T.t('learn.title')} description={T.t('learn.description')} />
+      <PageHeader title={T.t('learn.title')} description={T.t('learn.description')}
+        actions={<Link href="/crm/learn/plan" style={{ ...secondaryButton, textDecoration: 'none' }}>{T.t('learn.plan.nav')}</Link>} />
       <SmeGate permission="sme.learn.use">
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
           <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={T.t('learn.search.placeholder')}

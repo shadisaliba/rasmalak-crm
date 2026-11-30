@@ -14,6 +14,8 @@ import { fetchRun } from '@/sme/forecast/ui/fetchRun';
 import type { ForecastRun } from '@/sme/forecast/api/types';
 import { useActions } from '@/sme/actions/ui/ActionsPage';
 import { actionHref, useActionText } from '@/sme/actions/ui/text';
+import { useRecommendations } from '@/sme/content/ui/useRecommendations';
+import { RecommendedLessonRow } from '@/sme/content/ui/RecommendedLesson';
 import type { AccountSummary } from '@/sme/ledger/types';
 
 interface DueSummary { due_minor: string; overdue_minor: string; count: number; other_currency: number }
@@ -35,6 +37,8 @@ export function FinancialHome() {
   const canReceivables = useOrgPermission('sme.receivables.read');
   const canPayables = useOrgPermission('sme.payables.read');
   const canForecast = useOrgPermission('sme.forecast.read');
+  const canLearn = useOrgPermission('sme.learn.use');
+  const { load: lessons } = useRecommendations(canLearn ? currentOrg?.id : undefined, 1);
   const { categories } = useLedgerReferenceData(orgId);
   const A = useActionText(categories);
   const [reloadKey, setReloadKey] = useState(0);
@@ -84,6 +88,17 @@ export function FinancialHome() {
       }
     />
   );
+  // FIN-01 "recommended lesson" (W3b-03); shown before the first account too, when it helps most.
+  const lessonCard = canLearn && lessons.status === 'ready' && lessons.data.items.length > 0 ? (
+    <section data-testid="home-lesson" style={{ ...card, display: 'flex', flexDirection: 'column', gap: '10px' }} aria-labelledby="home-lesson">
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+        <h2 id="home-lesson" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--ds-text-heading)' }}>{L.t('learn.plan.home.title')}</h2>
+        <Link href="/crm/learn/plan" style={{ fontSize: '13px', color: 'var(--ds-accent-primary)', textDecoration: 'none' }}>{L.t('learn.plan.home.all')}</Link>
+      </div>
+      <RecommendedLessonRow item={lessons.data.items[0]} from="home" returnTo="/crm/dashboard" compact />
+      {lessons.data.confidence === 'low' && <p style={muted}>{L.t('learn.plan.lowConfidence')}</p>}
+    </section>
+  ) : null;
   const page = (children: ReactNode) => <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>{header}{children}</div>;
 
   if (!canLedger && !canReceivables && !canPayables) return page(<DataState state="denied" />);
@@ -92,6 +107,7 @@ export function FinancialHome() {
       <SmeSetupBanner />
       <DataState state="empty" message={L.t('sme.home.noAccounts')}
         action={<Link href="/crm/money/accounts" style={{ color: 'var(--ds-primary)', fontWeight: 500 }}>{L.t('sme.home.action.addAccount')}</Link>} />
+      {lessonCard}
     </>);
   }
 
@@ -201,6 +217,7 @@ export function FinancialHome() {
               )}
           </section>
         )}
+        {lessonCard}
         <section style={{ ...card, display: 'flex', flexDirection: 'column', gap: '10px' }} aria-labelledby="home-quick">
           <h2 id="home-quick" style={{ margin: 0, fontSize: '15px', fontWeight: 600, color: 'var(--ds-text-heading)' }}>{L.t('sme.home.quick')}</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '8px' }}>

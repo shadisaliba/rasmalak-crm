@@ -14,6 +14,7 @@ import type { CalcError, RegisteredCalculator } from '../core/types';
 import { CalcForm, type FieldSource } from './CalcForm';
 import { ResultView, type ResultData } from './ResultView';
 import { textToWire, useCalcText, wireToText, type FieldErrors, type RawValues } from './format';
+import { parseFrom, safeReturnPath } from '@/sme/content/ui/links';
 
 interface PrefillResponse {
   currency: string;
@@ -159,12 +160,23 @@ function Calculator({ calc }: { calc: RegisteredCalculator }) {
   };
 
   const needsRule = entry?.availability === 'needs_rule';
+  // LRN-04: opened from a lesson, the way back is that lesson exactly as the reader left it.
+  const fromLesson = parseFrom(search.get('from'))?.kind === 'lesson';
+  const returnTo = safeReturnPath(search.get('return'));
+  const back = returnTo
+    ? { href: returnTo, label: T.t(fromLesson ? 'tools.fromLesson.back' : 'learn.link.back') }
+    : { href: '/crm/tools', label: T.t('tools.back') };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
       <PageHeader title={T.t(`calc.${calc.code}.title`)} description={T.t(`calc.${calc.code}.description`)}
-        back={{ href: '/crm/tools', label: T.t('tools.back') }}
+        back={back}
         badge={<Chip tone="info">{T.t('tools.version', { version: calc.version })}</Chip>} />
+      {fromLesson && (
+        <p role="note" data-testid="calc-from-lesson" style={{ ...card, margin: 0, fontSize: '13px', color: 'var(--ds-text-body)', background: 'var(--ds-bg-tinted)' }}>
+          {T.t('tools.fromLesson')}
+        </p>
+      )}
       <SmeGate permission="sme.calc.run">
         {calc.screen ? (
           <DataState state="empty" message={T.t(`calc.${calc.code}.onScreen`)}
